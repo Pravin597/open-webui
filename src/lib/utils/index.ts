@@ -410,6 +410,8 @@ async function resizeImageToDataURL(
 	return Promise.resolve(toDataURL());
 }
 
+export { resolveImageCompressionSize } from './imageCompression';
+
 export const compressImage = async (imageUrl, maxWidth, maxHeight) => {
 	return new Promise((resolve, reject) => {
 		const img = new Image();

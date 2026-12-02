@@ -34,6 +34,7 @@
 		isHeicImage,
 		normalizeImageFile,
 		compressImage,
+		resolveImageCompressionSize,
 		extractInputVariables,
 		getAge,
 		getCurrentDateTime,
@@ -436,36 +437,14 @@
 
 	const prepareImageFileHandler = async (file: File) => {
 		const compressImageHandler = async (imageUrl: string, settings: any = {}, config: any = {}) => {
-			// Quick shortcut so we don’t do unnecessary work.
 			const settingsCompression =
 				(settings?.imageCompression ?? false) && (settings?.imageCompressionInChannels ?? true);
-			const configWidth = config?.file?.image_compression?.width ?? null;
-			const configHeight = config?.file?.image_compression?.height ?? null;
+			const { width, height } = resolveImageCompressionSize(
+				settings,
+				config,
+				settingsCompression
+			);
 
-			// If neither settings nor config wants compression, return original URL.
-			if (!settingsCompression && !configWidth && !configHeight) {
-				return imageUrl;
-			}
-
-			// Default to null (no compression unless set)
-			let width = null;
-			let height = null;
-
-			// If user/settings want compression, pick their preferred size.
-			if (settingsCompression) {
-				width = settings?.imageCompressionSize?.width ?? null;
-				height = settings?.imageCompressionSize?.height ?? null;
-			}
-
-			// Apply config limits as an upper bound if any
-			if (configWidth && (width === null || width > configWidth)) {
-				width = configWidth;
-			}
-			if (configHeight && (height === null || height > configHeight)) {
-				height = configHeight;
-			}
-
-			// Do the compression if required
 			if (width || height) {
 				return await compressImage(imageUrl, width, height);
 			}
